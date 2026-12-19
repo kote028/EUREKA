@@ -1,0 +1,10 @@
+{
+"EEG emotion recognition":["W2790404832","W3024961463","W3108087271"],
+"anomaly detection":["W3169450514","W3178367256","W4281655877"],
+"session based recommendation":["W2899457523","W2986515219"],
+"traffic flow":["W3174022889","W3012562343"],
+"explainability methods":["W2979481854","W3116637551"],
+"feature matching":["W2990957769"],
+"financial forecasting":["W3190469032"],
+"multivariate time series":["W3080253043","W3169450514","W4283315029"]
+}
