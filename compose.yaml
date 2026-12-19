@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready","-U","postgres"]
+      interval: 5s
+      retries: 20
+  graph:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/${GRAPH_PASSWORD:?required}
+    volumes: [kg:/data]
+  vectors:
+    image: qdrant/qdrant:v1.15.4
+    volumes: [vec:/qdrant/storage]
+  cache:
+    image: redis:7-alpine
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${DB_PASSWORD}@db/postgres
+      REDIS_URL: redis://cache:6379/0
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      cache:
+        condition: service_started
+      db:
+        condition: service_healthy
+    mem_limit: 3g
+    volumes: [state:/app/state]
+  web:
+    build: web
+    ports: ["127.0.0.1:3000:3000"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitor]
+    volumes: [./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    secrets: [reader]
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitor]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${DASH_PASSWORD:?required}
+    ports: ["127.0.0.1:3001:3000"]
+secrets:
+  reader:
+    environment: READER_KEY
+volumes:
+  pg: {}
+  kg: {}
+  vec: {}
+  state: {}

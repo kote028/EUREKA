@@ -1,0 +1,2 @@
+# Install in a separate environment to drive the API.
+locust

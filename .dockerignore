@@ -1,0 +1,10 @@
+.env
+.venv
+.git
+web
+state
+*.db*
+.env.*
+*.env
+*.key
+*.pem
