@@ -93,3 +93,69 @@ def gaps(idx, predictions=None):
     return sorted(out, key=lambda x: -x["score"])
 
 
+def propose(g):
+    a, b = g["method"], g["task"]
+    dataset, metric, direction, split = TASKS[b]
+    signal = g["signals"]
+    return dict(
+        status="Unvalidated proposal",
+        question=f"Does adding {a} improve {b} on {dataset}?",
+        hypothesis=f"With matched optimization budgets, the {a} variant will have {direction} mean {metric} than the baseline across paired seeds.",
+        rationale=f"Separate title evidence for each topic with {signal['bridges']} cross-citations and {signal['co_mentions']} joint mentions warrants screening. No causal effect has been established.",
+        background=g["evidence"],
+        counter_search=g["overlap"],
+        conflicts="Unknown until full-text review",
+        limitations="Title selection bias, unverified dataset fit and possible confounding by parameter count.",
+        feasibility="Check dataset rights, compute requirements and whether the baseline already contains the intervention.",
+        scores=dict(
+            relevance=signal["similarity"],
+            evidence=g["confidence"],
+            novelty_proxy=1 / (1 + signal["co_mentions"]),
+            testability=sum(bool(x) for x in (metric, split, dataset, direction)) / 4,
+        ),
+    )
+
+
+def design(g):
+    dataset, metric, direction, split = TASKS[g["task"]]
+    if (g["method"], g["task"]) == ("attention", "node classification"):
+        return dict(
+            dataset=dataset,
+            metric=metric,
+            direction=direction,
+            split="Stratified 20 train per class, 500 validation and 1000 test. NumPy seed 2026.",
+            baseline="GCN",
+            intervention="GAT with one attention head",
+            controls=[
+                "two layers, 16 hidden channels",
+                "dropout 0.5",
+                "weight decay 0.0005",
+                "minimum validation loss checkpoint",
+                "row-normalized features and symmetrized edges",
+            ],
+            seeds=[7, 19, 43],
+            epochs=100,
+            optimizer="Adam",
+            learning_rate=0.01,
+            analysis="Mean paired test accuracy change. Positive favors GAT. Small parameter count differences remain.",
+            execution="cora-v1",
+        )
+    return dict(
+        dataset=dataset,
+        metric=metric,
+        direction=direction,
+        split=split,
+        baseline="GCN with task-specific head",
+        intervention=g["method"],
+        controls=[
+            "identical data splits",
+            "matched parameter budget",
+            "same early stopping policy",
+        ],
+        seeds=[7, 19, 43],
+        epochs=100,
+        optimizer="Adam",
+        learning_rate=0.001,
+        analysis="Report paired differences per seed and mean. Reject directional hypothesis if mean fails to improve.",
+        execution="Planning only. Requires independent dataset and protocol review.",
+    )
