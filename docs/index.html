@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'"
+  />
+  <title>Eureka · Public research atlas</title>
+  <link rel="stylesheet" href="atlas.css" />
+  <header>
+    <strong><i>✳</i> Eureka</strong>
+    <nav>
+      <button id="library" aria-pressed="true">Literature</button
+      ><button id="ideas" aria-pressed="false">Research proposals</button
+      ><a
+        href="https://github.com/kote028/EUREKA/blob/main/docs/integration-report.md"
+        >Evaluation ↗</a
+      >
+    </nav>
+    <a class="dark" href="https://github.com/kote028/EUREKA"
+      >View on GitHub ↗</a
+    >
+  </header>
+  <main>
+    <section id="explore">
+      <div class="hero">
+        <h1>Find your next<br /><em>question.</em></h1>
+        <form class="filters" id="search">
+          <span aria-hidden="true">⌕</span
+          ><input
+            id="query"
+            type="search"
+            placeholder="Search papers, methods and concepts"
+            aria-label="Search titles and concepts"
+          /><button class="dark" aria-label="Search">↗</button>
+        </form>
+        <div id="concepts"></div>
+      </div>
+      <div class="bar">
+        <h2 id="count" aria-live="polite">Loading papers…</h2>
+        <select id="year" aria-label="Publication year">
+          <option value="">All years</option></select
+        ><button id="clear">Reset</button>
+      </div>
+      <div id="papers"></div>
+      <button id="more" class="dark">Show more papers</button>
+    </section>
+    <section id="proposals" hidden>
+      <h1>Research <em>proposals.</em></h1>
+      <p>
+        These are unvalidated proposals. Sparse coverage does not establish
+        novelty. Browse the background papers and proposed experiments.
+      </p>
+      <div id="questions"></div>
+    </section>
+    <footer>
+      <div id="stats" role="status">Loading the public snapshot…</div>
+      December 2026 · Read-only public atlas · Geometric covers are
+      illustrations. Search runs in your browser.
+    </footer>
+  </main>
+  <script src="atlas.js"></script>
+</html>
