@@ -1,5 +1,12 @@
 # EUREKA
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/workspace-dark.png">
+  <img src="docs/workspace-light.png" alt="EUREKA knowledge atlas showing papers and concepts connected to attention, with a panel of supporting literature">
+</picture>
+
+Use the sun or moon in the header to switch themes. Select **Eureka** to go home, **Return to workspace** to resume, or **Lock** to end the session.
+
 **[50,000-paper citation archive](docs/archive.md)** · Optional private search across Stanford ogbn-arxiv titles and 104,085 in-sample citation links. Includes a single-host Compose profile and measured HTTP results.
 
 **[Explore the public research atlas](https://kote028.github.io/EUREKA/)** · No sign-in or workspace key required. Search titles and concepts, follow citation links and inspect 35 unvalidated research proposals. This read-only snapshot runs in the browser. The private app adds semantic retrieval, agent workflows and experiment controls.

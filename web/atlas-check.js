@@ -31,6 +31,13 @@ async function check() {
     assert.ok(
       await page.locator("#questions details[open] a").first().isVisible(),
     );
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.locator("#theme").click();
+    const theme = await page.locator("html").getAttribute("data-theme");
+    await page.getByLabel("Eureka home").click();
+    await page.locator("#papers article").first().waitFor();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+    assert.equal(await page.locator("#query").inputValue(), "");
     assert.deepEqual(unexpected, []);
     console.log("Public atlas passed. No credentials or private API calls.");
   } finally {

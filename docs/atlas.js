@@ -176,3 +176,29 @@ fetch("./atlas.json")
   .catch(() => {
     byId("stats").textContent = "Unable to load the snapshot. Reload to retry.";
   });
+
+const themeButton = byId("theme");
+function setAppearance(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeButton.textContent = dark ? "☀" : "☾";
+  themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  themeButton.setAttribute("aria-label", themeButton.title);
+}
+let preference;
+try {
+  preference = localStorage.getItem("eureka-theme");
+} catch {}
+setAppearance(
+  preference
+    ? preference === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches,
+);
+themeButton.onclick = () => {
+  setAppearance(document.documentElement.dataset.theme !== "dark");
+  try {
+    localStorage.setItem(
+      "eureka-theme",
+      document.documentElement.dataset.theme,
+    );
+  } catch {}
+};

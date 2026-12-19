@@ -72,3 +72,26 @@ test("search the archive and follow a reference", async ({ page }) => {
   await expect(page.getByText(/References of/)).toBeVisible();
   await expect(page.locator("article").first()).toBeVisible();
 });
+
+test("theme survives a reload and Eureka goes home without losing the session", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("http://127.0.0.1:3000");
+  await page.getByLabel("Workspace key").fill(process.env.READER_KEY!);
+  await page.getByText("Open workspace", { exact: false }).click();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  await page.getByLabel("Switch to dark mode").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByLabel("Eureka home").click();
+  await expect(
+    page.getByRole("heading", { name: /Find your next/ }),
+  ).toBeVisible();
+  await page.getByText("Return to workspace", { exact: false }).click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Workspace key")).toHaveValue("");
+  await page.getByLabel("Switch to light mode").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});

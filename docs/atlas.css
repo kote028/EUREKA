@@ -342,3 +342,72 @@ footer {
     width: 91%;
   }
 }
+header .brand {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+header .brand:hover {
+  text-decoration: none;
+}
+#theme {
+  font-size: 22px;
+  line-height: 1;
+  padding: 0;
+  height: 39px;
+  width: 39px;
+  margin-left: auto;
+}
+header nav {
+  margin-left: auto;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="dark"] body,
+[data-theme="dark"] header {
+  color: #f4f2ff;
+  background: #14141c;
+  border-color: #363641;
+}
+[data-theme="dark"] .hero {
+  background:
+    radial-gradient(ellipse at 30% 50%, #fe957c12, transparent 50%),
+    radial-gradient(ellipse at 70% 50%, #8c6eff22, transparent 55%);
+}
+[data-theme="dark"] :is(button, select, input, .filters, details[open], nav a) {
+  background: #22222f;
+  color: #f5f4ff;
+  border-color: #414153;
+}
+[data-theme="dark"] :is(strong i, details a, #stats) {
+  color: #f5f4ff;
+}
+[data-theme="dark"]
+  :is(.dark, button[aria-pressed="true"], button:hover, nav a:hover) {
+  background: #f5f4ff;
+  color: #15151c;
+}
+[data-theme="dark"] :is(article > small, details, footer, #concepts span) {
+  color: #bab8cf;
+  border-color: #414153;
+}
+[data-theme="dark"] .cover small {
+  color: #15151c;
+}
+@media (max-width: 550px) {
+  header > .dark {
+    padding: 9px;
+    font-size: 12px;
+  }
+  header {
+    gap: 6px;
+  }
+  strong {
+    font-size: 22px;
+  }
+  nav {
+    overflow: auto;
+    justify-content: start;
+  }
+}

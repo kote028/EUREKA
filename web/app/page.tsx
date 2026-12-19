@@ -49,53 +49,162 @@ const tabs = [
   "Archive",
 ];
 const fmt = (n: number) => n.toLocaleString("en-US");
+function Branding({ home }: { home: () => void }) {
+  return (
+    <button className="brand" aria-label="Eureka home" onClick={home}>
+      <strong>
+        <i aria-hidden>✳</i> Eureka
+      </strong>
+    </button>
+  );
+}
+function Appearance({
+  dark,
+  change,
+}: {
+  dark: boolean;
+  change: (v: boolean) => void;
+}) {
+  return (
+    <button
+      className="appearance"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Light mode" : "Dark mode"}
+      onClick={() => change(!dark)}
+    >
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </>
+        ) : (
+          <path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
+        )}
+      </svg>
+    </button>
+  );
+}
 function MapView({
   w,
   focus,
   select,
   citations,
+  dark,
 }: {
   w: Workspace;
   focus: string;
   select: (x: string) => void;
   citations: boolean;
+  dark: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null),
+    graph = useRef<cytoscape.Core | null>(null);
+  const [hint, setHint] = useState("");
+  const [compact, setCompact] = useState(false);
+  const choose = useRef(select);
+  choose.current = select;
   useEffect(() => {
-    const ids = new Set(w.papers.map((p) => p.id));
-    const links = w.edges.filter(([a, b, r]) =>
+    const papers = new Map(w.papers.map((p) => [p.id, p]));
+    const links = w.edges.filter(([, b, r]) =>
       citations ? r === "CITES" : r === "MENTIONS" && w.topics[b],
     );
-    const neighbors = (node: string) =>
-      links
-        .filter(([a, b]) => a === node || b === node)
-        .map(([a, b]) => (a === node ? b : a));
-    const first = neighbors(focus).slice(0, 22);
-    const nodes = Array.from(
-      new Set([
-        focus,
-        ...first,
-        ...first.flatMap((n) => neighbors(n).slice(0, 5)),
-      ]),
-    ).slice(0, 75);
+    const neighbors = new Map<string, string[]>();
+    function add(a: string, b: string) {
+      if (!neighbors.has(a)) neighbors.set(a, []);
+      neighbors.get(a)!.push(b);
+    }
+    for (const [a, b] of links) {
+      add(a, b);
+      add(b, a);
+    }
+    const ranked = (id: string) =>
+      [...new Set(neighbors.get(id) || [])].sort(
+        (a, b) =>
+          (neighbors.get(b)?.length || 0) - (neighbors.get(a)?.length || 0),
+      );
+    const host = ref.current!;
+    const first = ranked(focus).slice(0, compact ? 8 : 14);
+    const used = new Set([focus, ...first]);
+    const pos = new Map([[focus, { x: 0, y: 0 }]]);
+    const rx = compact ? 155 : 325,
+      ry = compact ? 175 : 195;
+    const place = (id: string, angle: number, r: number) =>
+      pos.set(id, { x: Math.cos(angle) * rx * r, y: Math.sin(angle) * ry * r });
+    first.forEach((id, i) => {
+      const step = (2 * Math.PI) / first.length,
+        theta = step * i - Math.PI / 2;
+      const children = ranked(id)
+        .filter((n) => !used.has(n))
+        .slice(0, compact ? 2 : 4);
+      place(id, theta, children.length ? 0.51 : i % 2 ? 0.88 : 0.65);
+      children.forEach((n, j) => {
+        used.add(n);
+        place(
+          n,
+          theta + step * ((j + 0.5) / children.length - 0.5) * 0.93,
+          j % 2 ? 0.89 : 1.06,
+        );
+      });
+    });
+    const name = (id: string) => papers.get(id)?.title || id;
+    const labels: { x: number; y: number; width: number }[] = [];
+    const elements = Array.from(pos, ([id, position]) => {
+      const root = id === focus,
+        p = !!papers.get(id),
+        near = first.includes(id);
+      const size = root ? 41 : near ? 22 : 14;
+      const max = root ? 30 : compact ? 13 : 19;
+      const text =
+        name(id).length > max ? name(id).slice(0, max - 1) + "…" : name(id);
+      const label = {
+        x: position.x,
+        y: position.y + size / 2 + 13,
+        width: text.length * 7 + 12,
+      };
+      const free =
+        !labels.some(
+          (t) =>
+            Math.abs(t.y - label.y) < 22 &&
+            Math.abs(t.x - label.x) < (t.width + label.width) / 2,
+        ) &&
+        !Array.from(pos.values()).some(
+          (t) =>
+            Math.abs(t.y - label.y) < 16 &&
+            Math.abs(t.x - label.x) < label.width / 2 + 8,
+        );
+      const visible = root || ((!p || (citations && near)) && free);
+      if (visible) labels.push(label);
+      return {
+        position,
+        data: {
+          id,
+          label: visible ? text : "",
+          diam: size,
+          color: root ? "#ff804e" : p ? "#8874ff" : "#21bba4",
+        },
+        classes: root ? "root" : "",
+      };
+    });
     const cy = cytoscape({
-      container: ref.current,
+      container: host,
       elements: [
-        ...nodes.map((id) => {
-          const p = w.papers.find((x) => x.id === id);
-          return {
-            data: {
-              id,
-              label: p ? (id === focus ? p.title.slice(0, 32) + "…" : "") : id,
-              diam: id === focus ? 38 : ids.has(id) ? 13 : 23,
-              color:
-                id === focus ? "#fb7048" : ids.has(id) ? "#396de8" : "#158372",
-            },
-          };
-        }),
+        ...elements,
         ...links
-          .filter(([a, b]) => nodes.includes(a) && nodes.includes(b))
-          .map(([source, target]) => ({ data: { source, target } })),
+          .filter(([a, b]) => used.has(a) && used.has(b))
+          .map(([source, target]) => ({
+            data: { source, target },
+            classes: source === focus || target === focus ? "spoke" : "",
+          })),
       ],
       style: [
         {
@@ -106,42 +215,104 @@ function MapView({
             "background-color": "data(color)",
             label: "data(label)",
             "font-size": 12,
+            "font-family": "Arial",
             "font-weight": 600,
-            "text-margin-y": -6,
-            "text-background-color": "#fafbf8",
-            "text-background-opacity": 0.95,
+            "text-valign": "bottom",
+            "text-margin-y": 6,
+            "text-background-color": dark ? "#1d1e2b" : "#fafaff",
+            "text-background-opacity": 0.93,
             "text-background-padding": "3px",
-            color: "#184437",
+            "text-background-shape": "roundrectangle",
+            color: dark ? "#f6f5ff" : "#322e49",
+            "border-color": "data(color)",
+            "border-width": 5,
+            "border-opacity": 0.16,
           },
+        },
+        {
+          selector: "node.root",
+          style: { "border-width": 10, "font-size": 15 },
         },
         {
           selector: "edge",
           style: {
-            width: 1.3,
-            "line-color": "#b8c8d9",
-            "target-arrow-color": "#b8c8d9",
+            width: 1.25,
+            "line-color": dark ? "#626888" : "#b6b9dd",
+            "target-arrow-color": dark ? "#ada3ff" : "#8983bd",
             "target-arrow-shape": citations ? "triangle" : "none",
             "curve-style": "bezier",
-            opacity: 0.85,
+            opacity: 0.72,
           },
         },
+        {
+          selector: "edge.spoke",
+          style: { width: 2, "line-color": dark ? "#9783fb" : "#aa9ef7" },
+        },
+        { selector: ".faded", style: { opacity: 0.14 } },
+        {
+          selector: "edge.lit",
+          style: { width: 2.6, "line-color": "#ff8057", opacity: 1 },
+        },
       ],
-      layout: {
-        name: "cose",
-        animate: false,
-        padding: 40,
-        nodeRepulsion: () => 15000,
-        idealEdgeLength: () => 75,
-      },
-      maxZoom: 3,
-      minZoom: 0.15,
+      layout: { name: "preset", padding: 28 },
+      minZoom: 0.14,
+      maxZoom: 4,
+      wheelSensitivity: 0.25,
     });
-    cy.on("tap", "node", (e) => select(e.target.id()));
+    graph.current = cy;
+    setHint("");
+    cy.on("tap", "node", (e) => choose.current(e.target.id()));
+    cy.on("mouseover", "node", (e) => {
+      const group = e.target.closedNeighborhood();
+      cy.elements().difference(group).addClass("faded");
+      group.edges().addClass("lit");
+      setHint(name(e.target.id()));
+      host.style.cursor = "pointer";
+    });
+    cy.on("mouseout", "node", () => {
+      cy.elements().removeClass("faded lit");
+      setHint("");
+      host.style.cursor = "";
+    });
+    const observer = new ResizeObserver(() => {
+      setCompact(host.clientWidth < 550);
+      cy.resize();
+      cy.fit(undefined, 28);
+    });
+    observer.observe(host);
     return () => {
+      observer.disconnect();
+      graph.current = null;
       cy.destroy();
     };
-  }, [w, focus, citations]);
-  return <div className="map" ref={ref} />;
+  }, [w, focus, citations, dark, compact]);
+  function zoom(factor: number) {
+    const cy = graph.current;
+    if (cy)
+      cy.zoom({
+        level: cy.zoom() * factor,
+        renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 },
+      });
+  }
+  return (
+    <div className="plot">
+      <div
+        className="map"
+        ref={ref}
+        aria-label="Interactive network of papers and concepts"
+      />
+      {hint && <div className="hint">{hint}</div>}
+      <div className="zoom">
+        <button aria-label="Zoom in" onClick={() => zoom(1.25)}>
+          +
+        </button>
+        <button aria-label="Zoom out" onClick={() => zoom(0.8)}>
+          −
+        </button>
+        <button onClick={() => graph.current?.fit(undefined, 28)}>Fit</button>
+      </div>
+    </div>
+  );
 }
 export default function Page() {
   const [key, setKey] = useState(""),
@@ -200,20 +371,44 @@ export default function Page() {
     setReviews(await call("/reviews"));
     set(d);
   }
-  if (!w)
+  const [home, setHome] = useState(false);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
+  function change(d: boolean) {
+    setDark(d);
+    document.documentElement.dataset.theme = d ? "dark" : "light";
+    try {
+      localStorage.setItem("eureka-theme", d ? "dark" : "light");
+    } catch {}
+  }
+  const brand = (
+    <Branding
+      home={() => {
+        setHome(!!w);
+        window.scrollTo(0, 0);
+      }}
+    />
+  );
+  const appearance = <Appearance dark={dark} change={change} />;
+  if (!w || home)
     return (
       <>
         <header className="welcome">
-          <strong>
-            <i>✳</i> Eureka
-          </strong>
+          {brand}
+          <div className="ml-auto">{appearance}</div>{" "}
           <a href="https://github.com/kote028/EUREKA">GitHub ↗</a>
         </header>
         <main className="login">
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              act(refresh);
+              if (w) {
+                setHome(false);
+              } else {
+                act(refresh);
+              }
             }}
           >
             <h1>
@@ -222,19 +417,32 @@ export default function Page() {
               <em>question.</em>
             </h1>
             <p>Explore the literature, follow citations and test an idea.</p>
-            <div className="entry">
-              <input
-                autoFocus
-                aria-label="Workspace key"
-                placeholder="Workspace key"
-                type="password"
-                value={key}
-                onChange={(e) => setKey(e.target.value.trim())}
-              />
-              <button disabled={busy}>
-                {busy ? "Opening…" : "Open workspace →"}
-              </button>
-            </div>
+            {w ? (
+              <div className="resume">
+                <button>Return to workspace →</button>
+                <button
+                  type="button"
+                  className="plain"
+                  onClick={() => location.reload()}
+                >
+                  Lock
+                </button>
+              </div>
+            ) : (
+              <div className="entry">
+                <input
+                  autoFocus
+                  aria-label="Workspace key"
+                  placeholder="Workspace key"
+                  type="password"
+                  value={key}
+                  onChange={(e) => setKey(e.target.value.trim())}
+                />
+                <button disabled={busy}>
+                  {busy ? "Opening…" : "Open workspace →"}
+                </button>
+              </div>
+            )}
             {error && <p role="alert">{error}</p>}
             <p className="guest">
               No key?{" "}
@@ -339,18 +547,15 @@ export default function Page() {
   return (
     <>
       <header>
-        <strong>
-          <i>✳</i> Eureka
-        </strong>
-        <span>Research intelligence</span>
-        <label className="ml-auto">
-          ●　{w.role}　/　{w.version.slice(0, 7)}
-        </label>
+        {brand}
+        <span>Research workspace</span>
+        <div className="role ml-auto">{w.role}</div>
+        {appearance}
         <button className="plain" onClick={() => location.reload()}>
           Lock
         </button>
       </header>
-      <main>
+      <main className="workspace">
         <nav>
           {tabs.slice(0, w.archive ? 8 : 7).map((t, i) => (
             <button
@@ -452,8 +657,9 @@ export default function Page() {
                   w.edges.filter((e) => e[2] === "CITES").length,
                   "Internal citations",
                 ],
-              ].map(([n, t]) => (
+              ].map(([n, t], i) => (
                 <div key={t}>
+                  <img src={"/art/" + [1, 2, 0, 3][i] + ".svg"} alt="" />
                   <small>{t}</small>
                   <b>{fmt(+n)}</b>
                 </div>
@@ -484,12 +690,20 @@ export default function Page() {
                   >
                     Citations
                   </button>
-                  <small className="ml-auto">Two hops · up to 75 nodes</small>
+                  <small className="ml-auto">Two-hop network</small>
                 </div>
-                <MapView w={w} focus={focus} select={F} citations={cite} />
-                <footer>
-                  🟠 Focus　　 🔵 Paper　　 🟢 Concept　 ·　 Select a node to
-                  explore
+                <MapView
+                  w={w}
+                  focus={focus}
+                  select={F}
+                  citations={cite}
+                  dark={dark}
+                />
+                <footer className="legend">
+                  <span>Focus</span>
+                  <span>Paper</span>
+                  {!cite && <span>Concept</span>}
+                  <em>Select a node to explore</em>
                 </footer>
               </section>
               <aside className="panel">
