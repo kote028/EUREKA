@@ -1,0 +1,45 @@
+{
+  "thread": "integration-test",
+  "metric": "accuracy",
+  "delta": -0.03733332951863607,
+  "improved": false,
+  "measurements": {
+    "baseline": {
+      "7": 0.7749999761581421,
+      "19": 0.7450000047683716,
+      "43": 0.7580000162124634
+    },
+    "variant": {
+      "7": 0.7480000257492065,
+      "19": 0.718999981880188,
+      "43": 0.6990000009536743
+    }
+  },
+  "source": "Isolated Cora benchmark",
+  "mlflow_status": "FINISHED",
+  "protocol": {
+    "dataset": "Cora",
+    "metric": "accuracy",
+    "direction": "higher",
+    "split": "Stratified 20 train per class, 500 validation and 1000 test. NumPy seed 2026.",
+    "baseline": "GCN",
+    "intervention": "GAT with one attention head",
+    "controls": [
+      "two layers, 16 hidden channels",
+      "dropout 0.5",
+      "weight decay 0.0005",
+      "minimum validation loss checkpoint",
+      "row-normalized features and symmetrized edges"
+    ],
+    "seeds": [
+      7,
+      19,
+      43
+    ],
+    "epochs": 100,
+    "optimizer": "Adam",
+    "learning_rate": 0.01,
+    "analysis": "Mean paired test accuracy change. Positive favors GAT. Small parameter count differences remain.",
+    "execution": "cora-v1"
+  }
+}
