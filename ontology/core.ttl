@@ -1,0 +1,28 @@
+@prefix e: <https://eureka.local/v1/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+e:ontology a owl:Ontology ; owl:versionInfo "1.0.0" .
+e:ResearchPaper a owl:Class ; owl:disjointWith e:Author,e:ScientificConcept .
+e:Author a owl:Class .
+e:ScientificConcept a owl:Class .
+e:Experiment a owl:Class .
+e:Hypothesis a owl:Class .
+e:Finding a owl:Class .
+e:Limitation a owl:Class .
+e:Methodology a owl:Class .
+e:Algorithm a owl:Class ; rdfs:subClassOf e:ScientificConcept .
+e:ModelArchitecture a owl:Class ; rdfs:subClassOf e:ScientificConcept .
+e:Dataset a owl:Class ; rdfs:subClassOf e:ScientificConcept .
+e:ResearchProblem a owl:Class ; rdfs:subClassOf e:ScientificConcept .
+e:EvaluationMetric a owl:Class ; rdfs:subClassOf e:ScientificConcept .
+e:CITES a owl:ObjectProperty ; rdfs:domain e:ResearchPaper ; rdfs:range e:ResearchPaper .
+e:MENTIONS a owl:ObjectProperty .
+e:PROPOSES a owl:ObjectProperty ; rdfs:subPropertyOf e:MENTIONS .
+e:IMPROVES_UPON a owl:ObjectProperty .
+e:EVALUATED_ON a owl:ObjectProperty ; rdfs:range e:Dataset .
+e:CONTRADICTS a owl:SymmetricProperty .
+e:SUPPORTS a owl:ObjectProperty .
+e:ADDRESSES a owl:ObjectProperty .
+e:DEPENDS_ON a owl:ObjectProperty .
+e:HAS_LIMITATION a owl:ObjectProperty .
+e:AUTHORED_BY a owl:ObjectProperty ; rdfs:range e:Author .
