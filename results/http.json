@@ -1,0 +1,9 @@
+{
+  "concurrency": 4,
+  "requests": 160,
+  "workload": "repeated 8 queries, local HTTP with cache",
+  "seconds": 0.47424651799883577,
+  "rps": 337.37727938445886,
+  "p50_ms": 11.183049499777553,
+  "p95_ms": 15.737837100186876
+}

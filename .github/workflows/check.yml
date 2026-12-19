@@ -1,0 +1,38 @@
+name: check
+on: [push, pull_request]
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd web && npm ci && npm run build
+      - run: docker build -t eureka .
+      - run: docker build -t eureka-web web
+      - run: python -m eureka.init && docker compose config --quiet
+      - run: docker compose -f compose.yaml -f compose.neural.yaml config --quiet
+      - run: cd web && npx playwright install --with-deps chromium
+      - run: ./ops/ci-browser.sh
+      - run: ./ops/atlas-check.sh
+  scientific:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pip install torch==2.10.0+cpu --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-ml.txt
+      - run: ./ops/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot
+          path: results/

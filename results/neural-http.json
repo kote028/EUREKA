@@ -1,0 +1,17 @@
+{
+  "snapshot": "497a431db31e0819dd7bc62aa621f4563169e9ea48f62961e3a27ba8c3aef9b1",
+  "concurrency": 4,
+  "workload": "80 unique seven-word title prefixes then identical replay, warmed models, local HTTP",
+  "first_pass": {
+    "requests": 80,
+    "rps": 13.905691664828272,
+    "p50_ms": 251.73693699980504,
+    "p95_ms": 310.5872136509788
+  },
+  "repeat": {
+    "requests": 80,
+    "rps": 339.57603117419103,
+    "p50_ms": 10.33567999911611,
+    "p95_ms": 12.87599039806082
+  }
+}

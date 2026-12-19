@@ -1,0 +1,11 @@
+{
+  "records": 1200,
+  "nodes": 8720,
+  "edges": 11191,
+  "gaps": 35,
+  "build_seconds": 119.08714334499928,
+  "uncached_queries": 8,
+  "median_seconds": 0.11118551899926388,
+  "p95_seconds": 0.19171943979972633,
+  "peak_rss_kib": 1549212
+}

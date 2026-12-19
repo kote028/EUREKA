@@ -1,0 +1,6 @@
+{
+  "postgres": "18.7",
+  "redis": "7.2.4",
+  "rows_after_replay": 200,
+  "cached_hits": 10
+}
