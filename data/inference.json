@@ -1,0 +1,11 @@
+[
+["The model achieved 83 percent accuracy on Cora.","The model achieved an accuracy of 83% on Cora.","entailment"],
+["In all three runs, GAT was slower than GCN.","GAT was faster than GCN in every run.","contradiction"],
+["The paper reports validation accuracy.","The method was tested on CiteSeer.","neutral"],
+["We used only the training partition for optimization.","The test set was used for optimization.","contradiction"],
+["The evaluation uses Cora and PubMed.","The authors evaluated their method on Cora.","entailment"],
+["Our dataset contains 400 papers.","The papers were published in 2020.","neutral"],
+["No precision scores were reported.","The paper reported precision scores.","contradiction"],
+["Training ran for 100 epochs.","The model was trained for one hundred epochs.","entailment"],
+["The classifier improved recall.","The classifier improved precision.","neutral"]
+]

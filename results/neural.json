@@ -1,0 +1,76 @@
+{
+  "entities": 1377,
+  "vectors": [
+    200,
+    768
+  ],
+  "channels": {
+    "bm25": {
+      "recall5": 1.0,
+      "mrr5": 1.0,
+      "ndcg5": 0.9782182780853588
+    },
+    "vector": {
+      "recall5": 0.9375,
+      "mrr5": 0.9375,
+      "ndcg5": 0.8998629597879882
+    },
+    "fusion": {
+      "recall5": 1.0,
+      "mrr5": 1.0,
+      "ndcg5": 0.9705505109969258
+    },
+    "hybrid": {
+      "recall5": 1.0,
+      "mrr5": 0.9375,
+      "ndcg5": 0.9397648157761018
+    }
+  },
+  "reranked_hybrid": {
+    "recall5": 1.0,
+    "mrr5": 0.9375,
+    "ndcg5": 0.9666035775597239
+  },
+  "nli": {
+    "n": 9,
+    "correct": 7,
+    "predictions": [
+      {
+        "label": "entailment",
+        "score": 0.9924431443214417
+      },
+      {
+        "label": "contradiction",
+        "score": 0.9957501888275146
+      },
+      {
+        "label": "neutral",
+        "score": 0.7096565365791321
+      },
+      {
+        "label": "contradiction",
+        "score": 0.6475322246551514
+      },
+      {
+        "label": "entailment",
+        "score": 0.49959561228752136
+      },
+      {
+        "label": "neutral",
+        "score": 0.9629947543144226
+      },
+      {
+        "label": "contradiction",
+        "score": 0.9907642602920532
+      },
+      {
+        "label": "neutral",
+        "score": 0.9394201636314392
+      },
+      {
+        "label": "entailment",
+        "score": 0.6376504302024841
+      }
+    ]
+  }
+}
