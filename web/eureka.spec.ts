@@ -47,3 +47,28 @@ test("reader access, evidence verification and measured experiments", async ({
   await page.getByRole("button", { name: "Experiments", exact: true }).click();
   await expect(page.getByText(/MLflow FINISHED/)).toBeVisible();
 });
+
+test("search the archive and follow a reference", async ({ page }) => {
+  test.skip(
+    !process.env.REQUIRE_ARCHIVE,
+    "Requires the optional Stanford snapshot",
+  );
+  await page.goto("http://127.0.0.1:3000");
+  await page.getByLabel("Workspace key").fill(process.env.READER_KEY!);
+  await page.getByText("Open workspace", { exact: false }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page.getByText(/50,000 titles/)).toBeVisible();
+  await page.getByLabel("Search archive").fill("graph neural");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.locator("article h2").first()).toContainText(/neural/);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByText("Page 2", { exact: false }).first(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /[1-9]\d* references/ })
+    .first()
+    .click();
+  await expect(page.getByText(/References of/)).toBeVisible();
+  await expect(page.locator("article").first()).toBeVisible();
+});

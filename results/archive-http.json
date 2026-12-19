@@ -1,0 +1,19 @@
+{
+  "requests": 240,
+  "errors": 0,
+  "clients": 8,
+  "terms": [
+    "graph",
+    "deep learning",
+    "network",
+    "classification",
+    "image",
+    "attention",
+    "learning",
+    "language"
+  ],
+  "seconds": 1.0339565360009146,
+  "rps": 232.11807425509392,
+  "p50_ms": 30.93402599733963,
+  "p95_ms": 57.680825950774285
+}

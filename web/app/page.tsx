@@ -20,6 +20,7 @@ type Gap = {
   warning: string;
 };
 type Workspace = {
+  archive?: { papers: number; citations: number; source: string };
   role: string;
   version: string;
   papers: Paper[];
@@ -45,6 +46,7 @@ const tabs = [
   "Conflicts",
   "Experiments",
   "Ontology",
+  "Archive",
 ];
 const fmt = (n: number) => n.toLocaleString("en-US");
 function MapView({
@@ -350,7 +352,7 @@ export default function Page() {
       </header>
       <main>
         <nav>
-          {tabs.map((t, i) => (
+          {tabs.slice(0, w.archive ? 8 : 7).map((t, i) => (
             <button
               key={t}
               className={tab === i ? "active" : ""}
@@ -360,79 +362,83 @@ export default function Page() {
             </button>
           ))}
         </nav>
-        <section className="hero">
-          <h1>
-            {tab === 0 ? (
-              <>
-                Knowledge <em>atlas.</em>
-              </>
-            ) : (
-              tabs[tab]
-            )}
-          </h1>
-          <form
-            className="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              act(async () => {
-                H(
-                  query.trim()
-                    ? (
-                        await call(
-                          "/search?q=" +
-                            encodeURIComponent(query) +
-                            "&mode=" +
-                            mode,
-                        )
-                      ).hits.map((x: any) => x.id)
-                    : null,
-                );
-                T(1);
-              });
-            }}
-          >
-            <input
-              aria-label="Search literature"
-              placeholder="Search papers and concepts"
-              value={query}
-              onChange={(e) => Q(e.target.value)}
-            />
-            <select
-              aria-label="Retrieval method"
-              value={mode}
-              onChange={(e) => M(e.target.value)}
+        {tab === 7 && w.archive ? (
+          <Archive info={w.archive} call={call} />
+        ) : (
+          <section className="hero">
+            <h1>
+              {tab === 0 ? (
+                <>
+                  Knowledge <em>atlas.</em>
+                </>
+              ) : (
+                tabs[tab]
+              )}
+            </h1>
+            <form
+              className="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                act(async () => {
+                  H(
+                    query.trim()
+                      ? (
+                          await call(
+                            "/search?q=" +
+                              encodeURIComponent(query) +
+                              "&mode=" +
+                              mode,
+                          )
+                        ).hits.map((x: any) => x.id)
+                      : null,
+                  );
+                  T(1);
+                });
+              }}
             >
-              {["hybrid", "bm25", "vector", "fusion"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-            <button>Search</button>
-          </form>
-          {tab === 0 && (
-            <div className="shortcuts">
-              {[
-                "attention",
-                "forecasting",
-                "classification",
-                "recommendation",
-                "pre-training",
-              ]
-                .filter((topic) => w.topics[topic])
-                .map((topic) => (
-                  <button
-                    key={topic}
-                    aria-pressed={focus === topic && !cite}
-                    onClick={() => {
-                      F(topic);
-                      C(false);
-                    }}
-                  >
-                    {topic}
-                  </button>
+              <input
+                aria-label="Search literature"
+                placeholder="Search papers and concepts"
+                value={query}
+                onChange={(e) => Q(e.target.value)}
+              />
+              <select
+                aria-label="Retrieval method"
+                value={mode}
+                onChange={(e) => M(e.target.value)}
+              >
+                {["hybrid", "bm25", "vector", "fusion"].map((x) => (
+                  <option key={x}>{x}</option>
                 ))}
-            </div>
-          )}
-        </section>
+              </select>
+              <button>Search</button>
+            </form>
+            {tab === 0 && (
+              <div className="shortcuts">
+                {[
+                  "attention",
+                  "forecasting",
+                  "classification",
+                  "recommendation",
+                  "pre-training",
+                ]
+                  .filter((topic) => w.topics[topic])
+                  .map((topic) => (
+                    <button
+                      key={topic}
+                      aria-pressed={focus === topic && !cite}
+                      onClick={() => {
+                        F(topic);
+                        C(false);
+                      }}
+                    >
+                      {topic}
+                    </button>
+                  ))}
+              </div>
+            )}
+          </section>
+        )}
         {busy && <p role="status">{progress || "Working…"}</p>}
         {error && <p role="alert">{error}</p>}
         {tab === 0 && (
@@ -1077,6 +1083,142 @@ export default function Page() {
           </article>
         )}
       </main>
+    </>
+  );
+}
+
+type RecordTitle = {
+  id: number;
+  title: string;
+  year: number;
+  incoming: number;
+  outgoing: number;
+};
+function Archive({
+  info,
+  call,
+}: {
+  info: NonNullable<Workspace["archive"]>;
+  call: (path: string) => Promise<any>;
+}) {
+  const [term, setTerm] = useState(""),
+    [query, search] = useState(""),
+    [offset, page] = useState(0);
+  const [selected, select] = useState<{
+    paper: RecordTitle;
+    direction: string;
+  }>();
+  const [data, show] = useState<{ items: RecordTitle[]; more: boolean }>();
+  const [error, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    show(undefined);
+    fail(false);
+    const params = new URLSearchParams({ q: query, offset: String(offset) });
+    if (selected) {
+      params.set("paper", String(selected.paper.id));
+      params.set("direction", selected.direction);
+    }
+    call("/archive?" + params)
+      .then((result) => {
+        if (live) show(result);
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [query, offset, selected]);
+  function follow(paper?: RecordTitle, direction = "references") {
+    select(paper ? { paper, direction } : undefined);
+    page(0);
+    search("");
+    setTerm("");
+  }
+  return (
+    <>
+      <section className="hero">
+        <h1>
+          Citation <em>archive.</em>
+        </h1>
+        <p>
+          {fmt(info.papers)} titles · {fmt(info.citations)} citations within
+          this sample · <a href={info.source}>Stanford OGB / MAG</a> · ODC-BY
+        </p>
+        <form
+          className="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search(term);
+            page(0);
+          }}
+        >
+          <input
+            aria-label="Search archive"
+            maxLength={160}
+            placeholder={
+              selected ? "Filter these titles" : "Search titles with BM25"
+            }
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+          />
+          <button>Search</button>
+        </form>
+        {selected && (
+          <div>
+            <p>
+              {selected.direction === "references"
+                ? "References of"
+                : "Papers citing"}{" "}
+              <b>{selected.paper.title}</b>
+            </p>
+            <button onClick={() => follow()}>All titles</button>
+          </div>
+        )}
+      </section>
+      {error ? (
+        <p role="alert">Archive unavailable. Try again later.</p>
+      ) : !data ? (
+        <p role="status">Searching…</p>
+      ) : (
+        <>
+          <div className="toolbar mb-4">
+            <button disabled={!offset} onClick={() => page(offset - 20)}>
+              Previous
+            </button>
+            Page {offset / 20 + 1}
+            <button disabled={!data.more} onClick={() => page(offset + 20)}>
+              Next
+            </button>
+          </div>
+          {!data.items.length && <p>No matching titles.</p>}
+          <div className="grid md:grid-cols-2 gap-4">
+            {data.items.map((p) => (
+              <article key={p.id}>
+                <small>
+                  {p.year} · MAG {p.id}
+                </small>
+                <h2>{p.title}</h2>
+                <button
+                  className="chip"
+                  disabled={!p.outgoing}
+                  onClick={() => follow(p)}
+                >
+                  {p.outgoing} references
+                </button>
+                <button
+                  className="chip"
+                  disabled={!p.incoming}
+                  onClick={() => follow(p, "citations")}
+                >
+                  {p.incoming} citing papers
+                </button>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

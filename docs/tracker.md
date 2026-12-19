@@ -59,3 +59,7 @@ A single-origin bundle is served by a per-user systemd service on loopback at lo
 ## Public release checks
 
 The local public atlas test passed, as did both authenticated browser workflows after rebuilding the static Next.js bundle. The first hosted browser test timed out while Pages was building. After deployment the live test passed search, topic filtering, reset and proposal inspection with no private API or authorization requests. GitHub Pages serves a frozen collection. The local Python service is required to run the agents or approve experiments.
+
+## Scale follow-up
+
+The [archive study](archive.md) verifies a separate 50,000-title citation index, 104,085 directed links, a local recovery drill and HTTP measurements. The neural workspace remains at 1,200 papers. The 100,000-paper target, distributed availability and production identity management remain open.

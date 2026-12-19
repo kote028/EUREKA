@@ -1,11 +1,13 @@
 """Single-origin distribution. Only the compiled static export is served."""
 
 import os
+import sqlite3
+from . import archive
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
-from .api import app as api
+from .api import app as api, archive_path
 
 
 def build():
@@ -44,6 +46,15 @@ def build():
 
     @app.get("/healthz")
     def health():
+        if os.getenv("REQUIRE_ARCHIVE") == "1":
+            try:
+                if (
+                    archive.info(archive_path)["papers"] != 50000
+                    or not archive.browse(archive_path, "learning", limit=1)["items"]
+                ):
+                    return Response(status_code=503)
+            except (sqlite3.Error, OSError, ValueError, KeyError):
+                return Response(status_code=503)
         return {"status": "ready"}
 
     app.mount("/api", api)

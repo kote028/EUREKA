@@ -1,0 +1,30 @@
+name: Archive deployment
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify Stanford snapshot and build the citation archive
+        run: |
+          python -m venv .venv
+          ./ops/archive.sh
+          python -m eureka.init
+      - name: Start the production profile on loopback
+        run: docker compose -f compose.production.yaml up --build --wait --wait-timeout 180
+      - name: Verify authentication and search through the bundled service
+        run: |
+          source .env
+          curl -fsS http://127.0.0.1:8300/healthz
+          curl -fsS http://127.0.0.1:8300/ > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8300/api/archive)" = 401
+          curl -fsS -H "Authorization: Bearer $READER_KEY" http://127.0.0.1:8300/api/archive?q=graph | jq -e '.items | length == 20'
+          curl -fsS -H "Authorization: Bearer $READER_KEY" http://127.0.0.1:8300/api/workspace | jq -e '.archive.papers == 50000 and .archive.citations == 104085'
+      - if: failure()
+        run: docker compose -f compose.production.yaml logs --tail 40 workspace

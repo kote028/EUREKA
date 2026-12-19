@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from rdflib import OWL, RDF, RDFS, Graph
 from redis import Redis
 
+from . import archive
 from .agents import execute, workflow
 from .discovery import gaps
 from .experiments import Trial, record
@@ -161,10 +162,27 @@ def search(
     )
 
 
+archive_path = Path(os.getenv("ARCHIVE_PATH", state / "ogb" / "archive.db"))
+
+
+@app.get("/archive")
+def library(
+    q: str = Query("", max_length=160),
+    paper: int | None = Query(None, gt=0, le=2**53 - 1),
+    direction: Literal["references", "citations"] = "references",
+    offset: int = Query(0, ge=0, le=50000),
+    role=Depends(auth),
+):
+    if not archive_path.is_file():
+        raise HTTPException(503, "Archive unavailable")
+    return archive.browse(archive_path, q, paper, direction, offset)
+
+
 @app.get("/workspace")
 def workspace(role=Depends(auth)):
     return dict(
         role=role,
+        archive=archive.info(archive_path) if archive_path.is_file() else None,
         execution_enabled=os.getenv("ENABLE_CORA") == "1" and role == "editor",
         version=version,
         encoder="SPECTER2" if index.neural else "LSA",

@@ -44,3 +44,7 @@ Use the local RDFLib SPARQL example in eureka/project.py. Arbitrary network quer
 |POST /runs/{uuid}/execute?approve_execution=true|Editor|Requires approved report, explicit new approval, ENABLE_CORA=1 and the exact allowlisted plan. One run at a time. Failure never selects a host execution fallback.|
 
 Choose an approved thread with plan.execution equal to cora-v1 to run the fixed Cora comparison. Neural profile configuration is in ops/profile.sh. The NLI label describes the supplied excerpt and hypothesis only. A located excerpt does not establish the scientific conclusion.
+
+## Optional archive
+
+Authenticated GET `/archive?q=graph&offset=0` returns up to 20 title records and a Boolean `more`. Add `paper=ID&direction=references` or `direction=citations` to traverse outgoing or incoming links. A missing snapshot returns 503. The `archive` field on `/workspace` contains counts and provenance when enabled. Prefix API routes with /api for the bundled service.

@@ -1,5 +1,7 @@
 # EUREKA
 
+**[50,000-paper citation archive](docs/archive.md)** · Optional private search across Stanford ogbn-arxiv titles and 104,085 in-sample citation links. Includes a single-host Compose profile and measured HTTP results.
+
 **[Explore the public research atlas](https://kote028.github.io/EUREKA/)** · No sign-in or workspace key required. Search titles and concepts, follow citation links and inspect 35 unvalidated research proposals. This read-only snapshot runs in the browser. The private app adds semantic retrieval, agent workflows and experiment controls.
 
 The neural workspace indexes 1,200 papers with 8,720 graph nodes and 11,191 relationships. Explore cited evidence, rank prospective connections, inspect contradictory findings, review proposals and compare actual experiments. The original 200-paper snapshot remains available for replication.
